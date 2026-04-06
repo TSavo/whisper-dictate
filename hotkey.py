@@ -1,0 +1,33 @@
+import keyboard
+
+
+class HotkeyListener:
+    def __init__(self, on_press, on_release):
+        self._on_press = on_press
+        self._on_release = on_release
+        self._ctrl_down = False
+        self._shift_down = False
+        self._active = False
+
+    def start(self):
+        keyboard.hook(self._on_key_event)
+
+    def stop(self):
+        keyboard.unhook_all()
+
+    def _on_key_event(self, event):
+        is_down = event.event_type == "down"
+        name = event.name
+        if name in ("ctrl", "left ctrl", "right ctrl"):
+            self._ctrl_down = is_down
+        elif name in ("shift", "left shift", "right shift"):
+            self._shift_down = is_down
+        else:
+            return
+        both = self._ctrl_down and self._shift_down
+        if both and not self._active:
+            self._active = True
+            self._on_press()
+        elif not both and self._active:
+            self._active = False
+            self._on_release()

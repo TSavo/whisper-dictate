@@ -1,0 +1,6 @@
+@echo off
+echo Starting SSH tunnel to battleaxe (autossh)...
+start /B wsl autossh -M 0 -o "ServerAliveInterval 10" -o "ServerAliveCountMax 3" -o "ExitOnForwardFailure yes" -N -L 0.0.0.0:8789:localhost:8789 tsavo@battleaxe
+timeout /t 2 /nobreak >nul
+echo Starting dictation client...
+python.exe "%~dp0dictate.py"
