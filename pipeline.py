@@ -1,9 +1,22 @@
+"""Queued dictation pipeline with parallel transcription and ordered output.
+
+Transcription jobs run concurrently in a thread pool, but results are
+typed in submission order. A dedicated output worker drains completed
+futures from the front of an ordered deque.
+"""
+
 import threading
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 
 
 class DictationPipeline:
+    """Manages the transcribe → type pipeline with concurrent transcription.
+
+    Jobs are submitted via submit(wav_buf) and transcribed in parallel.
+    A single output worker thread types results in FIFO order, blocking
+    on the head-of-line future until it completes.
+    """
     def __init__(self, transcriber, typer, max_workers=3):
         self._transcriber = transcriber
         self._typer = typer
@@ -16,9 +29,11 @@ class DictationPipeline:
         self._thread = threading.Thread(target=self._output_worker, daemon=True)
 
     def start(self):
+        """Start the output worker thread."""
         self._thread.start()
 
     def submit(self, wav_buf):
+        """Submit a WAV buffer for transcription. Returns immediately."""
         with self._lock:
             self._job_counter += 1
             job_id = self._job_counter

@@ -1,9 +1,16 @@
+"""HTTP client for the ASR transcription server."""
+
 import re
 import time
 import requests
 
 
 class Transcriber:
+    """Sends WAV audio to an OpenAI-compatible ASR endpoint and parses the response.
+
+    Supports Qwen3-ASR via vLLM, which wraps transcriptions in <asr_text> tokens.
+    Includes retry logic with linear backoff.
+    """
     def __init__(self, server_url, model_name, max_retries=3, timeout=30):
         self._server_url = server_url
         self._model_name = model_name
@@ -11,6 +18,7 @@ class Transcriber:
         self._timeout = timeout
 
     def transcribe(self, wav_buf):
+        """Send a WAV buffer to the server and return the transcribed text, or None on failure."""
         for attempt in range(self._max_retries):
             try:
                 wav_buf.seek(0)
@@ -33,6 +41,7 @@ class Transcriber:
 
     @staticmethod
     def parse_asr_text(raw):
+        """Extract clean text from ASR output that may contain <asr_text> markup."""
         m = re.search(r"<asr_text>(.*?)(?:</asr_text>|$)", raw, re.DOTALL)
         if m:
             return m.group(1).strip()
@@ -41,6 +50,7 @@ class Transcriber:
         return cleaned.strip()
 
     def health_check(self):
+        """Check if the ASR server is reachable. Returns info dict or None."""
         try:
             base = self._server_url.split("/v1/")[0]
             r = requests.get(f"{base}/health", timeout=5)

@@ -1,7 +1,18 @@
+"""Hotkey detection using the keyboard library.
+
+Tracks Ctrl and Shift key state and fires callbacks when the
+combination is pressed/released.
+"""
+
 import keyboard
 
 
 class HotkeyListener:
+    """Listens for Ctrl+Shift press/release and calls provided callbacks.
+
+    Hooks into all keyboard events via the keyboard library. Tracks
+    modifier state to detect the combo without requiring a terminal key.
+    """
     def __init__(self, on_press, on_release):
         self._on_press = on_press
         self._on_release = on_release

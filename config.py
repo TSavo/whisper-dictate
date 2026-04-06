@@ -1,3 +1,5 @@
+"""Configuration constants for the dictation client."""
+
 SERVER_URL = "http://localhost:8789/v1/audio/transcriptions"
 MODEL_NAME = "Qwen/Qwen3-ASR-1.7B"
 HOTKEY = "ctrl+shift"
